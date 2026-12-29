@@ -1,0 +1,12 @@
+node_modules/
+site/
+__pycache__/
+.vercel/
+.env
+.env.*
+!.env.example
+.venv/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+.streamlit/secrets.toml

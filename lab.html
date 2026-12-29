@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore image compression with SVD, patch PCA and adaptive blocks. Compare reconstructions and export the results in your browser.">
+<title>VectorCompress · Image lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23087666'/%3E%3Cpath fill='white' d='M6 26V6h20z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://files.pythonhosted.org" crossorigin>
+<link rel="stylesheet" href="./runtime/stlite.css">
+<link rel="stylesheet" href="font.css">
+<style>
+body{margin:0;background:#f6f8fc;color:#141d30;font:16px "Instrument Sans",system-ui}
+#root{height:100dvh}
+#boot{position:fixed;inset:0;display:grid;place-items:center;z-index:999999;background:#f6f8fc;padding:24px}
+#boot section{max-width:390px;width:100%}
+#boot small{color:#2559e8;font:600 11px monospace;letter-spacing:.13em}
+#boot h1{letter-spacing:-.05em;font:700 clamp(28px,8vw,40px)/1.2 "Instrument Sans",system-ui;letter-spacing:-.05em;margin:8px 0 28px}
+#boot p{font:15px/1.55 "Instrument Sans",system-ui;color:#475369;margin:18px 0}
+#boot a{color:#2559e8}
+#track{height:4px;background:#e3eaf7;overflow:hidden;border-radius:6px}
+#track:after{content:'';display:block;width:40%;background:#2559e8;height:100%;animation:load 1.7s ease-in-out infinite alternate}
+@keyframes load{to{transform:translateX(150%)}}
+@media(prefers-reduced-motion:reduce){#track:after{animation:none}}
+</style>
+</head>
+<body>
+<div id="boot" role="status"><section>
+<img src="mark.svg" width="38" alt="">
+<h1>Image lab</h1>
+<div id="track"></div>
+<p id="status">Loading the tools for experiments and reports. This can take a minute on your first visit.</p>
+<a href="lab.html" id="retry" hidden>Reload the lab</a>
+<noscript>Enable JavaScript to run the lab.</noscript>
+</section></div>
+<div id="root"></div>
+<script type="module">
+const boot = document.getElementById("boot");
+const status = document.getElementById("status");
+const retry = document.getElementById("retry");
+const root = document.getElementById("root");
+const slow = setTimeout(()=>{retry.hidden=false},60000);
+function failed(){
+  status.textContent="The lab couldn’t start. Check your connection and reload the page.";
+  document.getElementById('track')?.remove();
+  retry.hidden=false;
+}
+const ready = new MutationObserver(()=>{
+  if(root.querySelector('[data-testid="stMain"] h1, [data-testid="stException"], [data-testid="stAlert"]')){
+    clearTimeout(slow);
+    ready.disconnect();
+    boot.remove();
+  }
+});
+ready.observe(root,{childList:true,subtree:true});
+try{
+  const {mount} = await import('./runtime/stlite.js');
+  const files={};
+  if(window.parent!==window && window.parent.labInput){
+    const {url,name}=window.parent.labInput;
+    const bytes=await fetch(url).then(r=>r.arrayBuffer());
+    files["working.image"]=new Uint8Array(bytes);
+    files["working.name"]=name;
+  }
+  const app = mount({
+    files,
+    entrypoint:"app.py",
+    archives:[{url:"./vectorcompress.zip",format:"zip"}],
+    requirements:["plotly==6.6.0","pillow","numpy","scikit-learn","scikit-image","opencv-python","itsdangerous==2.2.0","python-multipart==0.0.37"],
+    streamlitConfig:{...__CONFIG__,"client.toolbarMode":"minimal"},
+    disableProgressToasts:true
+  },root);
+  app._kernel.addEventListener("loadError",failed);
+  app._kernel.addEventListener("loadFinished",()=>{status.textContent="Opening the workspace…"});
+  // Route Streamlit download prefetches to the same in-browser worker as the file itself.
+  const request = window.fetch.bind(window);
+  window.fetch = async (input,options)=>{
+    const url = new URL(input instanceof Request ? input.url : input, location.href);
+    if(url.origin==="https://stlite.invalid" && url.pathname.includes("/media/")){
+      const result=await app._kernel.sendHttpRequest({method:"GET",path:url.pathname.slice(url.pathname.indexOf("/media/")),headers:{},body:""},options?.signal);
+      return new Response(result.body,{status:result.statusCode,headers:result.headers});
+    }
+    return request(input,options);
+  };
+}catch(error){console.error(error);failed()}
+</script>
+</body>
+</html>

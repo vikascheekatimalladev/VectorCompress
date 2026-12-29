@@ -1,0 +1,71 @@
+{
+  "completed_utc": "2026-12-29T03:27:34.101344+00:00",
+  "environment": {
+    "os": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python": "3.12.16",
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_cores": 24,
+    "ram_bytes": 42638434304,
+    "packages": {
+      "numpy": "2.3.5",
+      "Pillow": "12.2.0",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.8.0",
+      "scikit-image": "0.26.0",
+      "streamlit": "1.56.0",
+      "plotly": "6.6.0",
+      "psutil": "7.2.2",
+      "threadpoolctl": "3.6.0",
+      "pandas": "2.3.3",
+      "opencv-python-headless": "4.13.0.92",
+      "pytest": "9.0.2"
+    },
+    "numerical_libraries": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "num_threads": 2,
+        "architecture": "Haswell"
+      },
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "num_threads": 2,
+        "architecture": "Haswell"
+      }
+    ],
+    "seed": 23
+  },
+  "settings": {
+    "percentages": [
+      5,
+      10,
+      20,
+      30,
+      40
+    ],
+    "factor_budgets": [
+      55584
+    ],
+    "methods": [
+      "SVD",
+      "Uniform",
+      "Adaptive"
+    ],
+    "precision": "float32",
+    "solver": "Exact",
+    "block_h": 64,
+    "block_w": 128,
+    "max_rank": 64,
+    "repeats": 3,
+    "patch": 8,
+    "components": 8,
+    "pca": true
+  },
+  "warmups_per_configuration": 1,
+  "width": 384,
+  "height": 256,
+  "measurement": "Median stage times and RSS. Final trial archive and its actual byte counts."
+}

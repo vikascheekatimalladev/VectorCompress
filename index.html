@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VectorCompress – Image compressor</title>
+<meta name="description" content="Make images smaller, compare detail and download a copy. Your photos stay on your device.">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.vctheme||'light'}catch{}</script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#compress"><img src="mark.svg" alt="" width="35" height="35">VectorCompress</a>
+<nav aria-label="Tools">
+<a href="#compress"><i data-icon="compress"></i>Compress</a>
+<a href="#open"><i data-icon="folder"></i>Restore</a>
+<a href="#lab"><i data-icon="flask"></i>Image lab</a>
+</nav>
+<div class="utilities"><button id="guide" aria-label="How it works"><i data-icon="help"></i><span>How it works</span></button><span class="divider"></span><button id="theme" aria-label="Switch theme"><i data-icon="moon"></i></button></div>
+</div></header>
+<main class="wrap" id="compress">
+<div class="intro">
+<div><h1>Compress image</h1><p>Drag the divider to compare before and after.</p></div>
+<button class="choose" id="choose"><i data-icon="upload"></i>Choose image</button>
+</div>
+<input type="file" accept="image/jpeg,image/png,image/webp,.vcomp" hidden id="file">
+<div class="workspace" inert>
+<div class="viewer panel" id="viewer">
+<div class="scene" id="scene">
+<div class="plane"><img id="before" hidden alt="Original image" draggable="false"></div>
+<div class="plane" id="afterPlane"><img id="after" alt="Preview of the download" draggable="false" hidden></div>
+<span class="tag left">Original</span><span class="tag right" id="rightTag">Compressed</span>
+<div id="line"><span><i data-icon="drag"></i></span></div>
+<input id="split" type="range" min="0" max="1000" value="500" aria-label="Compare original and compressed images">
+<div id="processing" role="status">Loading sample…</div>
+</div>
+<div class="tools">
+<div class="fileinfo"><i data-icon="image"></i><div><div class="row"><strong id="filename">Amalfi Coast.png</strong><span id="sample">Sample</span></div><small id="dimensions"></small></div></div>
+<div class="zoom"><button id="minus" aria-label="Zoom out"><i data-icon="minus"></i></button><button id="percent" aria-label="Fit image" title="Fit image">100%</button><button id="plus" aria-label="Zoom in"><i data-icon="plus"></i></button><span class="divider"></span><button id="expand" aria-label="Expand preview"><i data-icon="expand"></i></button></div>
+</div>
+</div>
+<section class="panel settings" aria-labelledby="settingTitle">
+<div class="row"><h2 id="settingTitle"><i data-icon="settings"></i>Settings</h2><button id="reset"><i data-icon="reset"></i>Reset</button></div>
+<div class="fields">
+<fieldset><legend>Save as</legend>
+<div id="formats">
+<label><input type="radio" name="fmt" value="jpg" checked><span>JPG</span></label>
+<label><input type="radio" name="fmt" value="webp"><span>WebP</span></label>
+<label><input type="radio" name="fmt" value="png"><span>PNG</span></label>
+<label><input type="radio" name="fmt" value="vcomp"><span>.vcomp</span></label>
+</div><p id="hint" hidden></p></fieldset>
+<div class="lossless">
+<label for="lossless"><span>Lossless compression</span><input type="checkbox" role="switch" id="lossless" aria-describedby="cost" autocomplete="off"></label>
+<p id="cost">Save every pixel in a .vcomp file. File size may increase.</p>
+</div>
+<div id="qualityRow"><div class="row"><label for="quality">Image quality</label><output for="quality" id="qualityValue">80%</output></div>
+<input type="range" min="1" max="100" id="quality" value="80">
+<div class="row sub"><span>Smaller file</span><span>Higher quality</span></div></div>
+<div id="verification" hidden role="status"><strong id="verified"></strong><span id="verifyDetails"></span></div>
+<div id="resize"><label for="scale">Image size</label><div class="select"><select id="scale" aria-label="Image size"></select><i data-icon="down"></i></div></div>
+</div>
+<div class="result">
+<div class="row"><span>File size</span><span id="saving" hidden></span></div>
+<div class="amounts" aria-live="polite"><span id="oldSize">—</span><i data-icon="arrow"></i><strong id="newSize">—</strong></div>
+<p id="warning" hidden></p>
+<a class="primary" id="download" aria-disabled="true" download><i data-icon="download"></i><span>Download image</span></a>
+</div>
+</section>
+</div>
+<div class="under"><span><i data-icon="lock"></i>Your images stay on this device.</span><span><i data-icon="drop"></i>Drop a photo or .vcomp file here</span></div>
+</main>
+<main class="wrap" id="open" hidden>
+<div class="intro"><div><h1>Restore image</h1><p>Choose the compressed file you downloaded from VectorCompress.</p></div></div>
+<input type="file" accept=".vcomp,image/jpeg,image/png,image/webp" id="archive" hidden>
+<section class="panel unpack">
+<div id="openPreview"><i data-icon="folder"></i><h2>Drop your file here</h2><p>JPG, PNG, WebP or .vcomp</p></div>
+<img hidden id="decoded" alt="Restored pixels">
+<div class="openActions">
+<strong id="openName"></strong><p role="status" id="openStatus"></p>
+<a class="primary" id="saveOriginal" download hidden><i data-icon="download"></i>Download original</a>
+<a class="primary" id="savePNG" download hidden><i data-icon="download"></i>Download PNG preview</a>
+<button class="choose" id="openBtn"><i data-icon="folder"></i>Choose file</button>
+<button id="editCopy" hidden>Edit compressed copy</button>
+</div>
+</section>
+<p class="note">Lossless .vcomp files restore every pixel as a PNG. Standard .vcomp files restore a preview. Older downloads with a backup still work.</p>
+</main>
+<div id="lab" hidden></div>
+<div id="drop" hidden><i data-icon="upload"></i>Drop your image or .vcomp file here</div>
+<div id="error" role="alert" hidden><span></span><button aria-label="Dismiss"><i data-icon="close"></i></button></div>
+<dialog id="help"><div class="row"><h2>How it works</h2><button aria-label="Close help" id="closeHelp"><i data-icon="close"></i></button></div>
+<h3>Choose an image</h3><p>Drop a still JPG, PNG or WebP onto the page, or try the sample. Your original stays untouched. Files up to 32 MB are supported.</p>
+<h3>Pick a format and compare</h3><p>Try JPG for photos or WebP for a smaller file with support for transparency. PNG keeps the pixels at the selected size. Drag the white handle to compare. Zoom in with + and drag the picture to move around.</p>
+<h3>Download your copy</h3><p>Check the file size above the download button. If the copy is bigger, lower the quality or choose a smaller image size. Save before refreshing or leaving the page. Choosing a new image resets your lab results.</p>
+<h3>Keep every pixel</h3><p>Turn on <b>Lossless compression</b> to save a full-size .vcomp file. It stores the main patterns in the picture using SVD, plus the exact difference for each pixel. We check the result before you download. Photos that are already compressed may get larger.</p>
+<h3>Restore your image</h3><p>Open <b>Restore</b> and choose the lossless .vcomp. You’ll get a PNG with the same decoded 8-bit pixels, including transparency. The source file, its metadata and color profile are not saved. Standard .vcomp files give a preview. Other downloads can match the original only while it’s still open in this tab, unless they contain an older backup.</p>
+<h3>Want to explore the math?</h3><p>Open <b>Image lab</b> to compare compression methods, inspect the numbers and save a report. The lab works on a separate copy.</p>
+</dialog>
+<script type="module" src="editor.js"></script>
+</body>
+</html>
